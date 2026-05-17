@@ -1,50 +1,52 @@
 package com.tictactoe.TicTacToeSystem;
 
+import java.util.Collection;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.tictactoe.TicTacToeSystem.core.Board2D;
-import com.tictactoe.TicTacToeSystem.core.ComputerPlayer;
-import com.tictactoe.TicTacToeSystem.core.HumanPlayer;
-import com.tictactoe.TicTacToeSystem.core.Player;
-
-
 
 @RestController
 public class TicTacToeSystemController {
-    
-    static Board2D board = new Board2D(5,5);
-    static Player Khai = new HumanPlayer(1);
-    static Player Bot = new ComputerPlayer(2);
 
+    private final TicTacToeGameService gameService;
+
+    public TicTacToeSystemController(TicTacToeGameService gameService) {
+        this.gameService = gameService;
+    }
 
     @GetMapping("/")
-    public String Hello(){
-        return "Hello World from Spring Boot!";
+    public String hello() {
+        return "TicTacToe server is running.";
     }
 
-    // * , produces = "application/json" is OPTIONAL since by default, it returns JSON
-    // * format JSON: seek getters -> strip the get, make the remaining lowercase -> key -> value: the return of those getters
-    @GetMapping(value = "/board", produces = "application/json")
-    public Board2D Board() {
-        return board;
+    @PostMapping(value = "/games", produces = "application/json")
+    @ResponseStatus(HttpStatus.CREATED)
+    public JoinGameResponse createGame() {
+        return gameService.createGame();
     }
 
-    @GetMapping(value = "/human", produces = "application/json")
-    public Player HumanPLayer() {
-        return Khai;
+    @PostMapping(value = "/games/{gameId}/join", produces = "application/json")
+    public JoinGameResponse joinGame(@PathVariable String gameId) {
+        return gameService.joinGame(gameId);
     }
 
-    @GetMapping(value = "/bot", produces = "application/json")
-    public Player ComputerPLayer() {
-        return Bot;
+    @GetMapping(value = "/games/{gameId}", produces = "application/json")
+    public GameStateResponse getGame(@PathVariable String gameId) {
+        return gameService.getGame(gameId);
     }
 
-    @PostMapping("move")
-    public Board2D makeMove(@RequestBody MoveRequest move) {
-        board.setCell(move.getPosition(), Khai.getId());
-        return board;
+    @PostMapping(value = "/games/{gameId}/move", produces = "application/json")
+    public GameStateResponse makeMove(@PathVariable String gameId, @RequestBody MoveRequest move) {
+        return gameService.makeMove(gameId, move);
+    }
+
+    @GetMapping(value = "/games", produces = "application/json")
+    public Collection<GameStateResponse> listGames() {
+        return gameService.listGames();
     }
 }

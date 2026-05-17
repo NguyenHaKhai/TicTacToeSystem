@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_CENTER" prefHeight="560.0" prefWidth="520.0" spacing="14.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.tictactoe.TicTacToeSystem.client.TicTacToeFxController">
+   <padding>
+      <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+   </padding>
+   <children>
+      <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="LAN TicTacToe" />
+      <GridPane hgap="8.0" vgap="8.0">
+         <columnConstraints>
+            <ColumnConstraints minWidth="100.0" prefWidth="110.0" />
+            <ColumnConstraints hgrow="ALWAYS" minWidth="220.0" prefWidth="260.0" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints minHeight="34.0" />
+            <RowConstraints minHeight="34.0" />
+         </rowConstraints>
+         <children>
+            <Label text="Server URL" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <TextField fx:id="serverUrlField" text="http://localhost:8080" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Label text="Game ID" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <TextField fx:id="gameIdField" promptText="Create or enter code" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+         </children>
+      </GridPane>
+      <HBox alignment="CENTER" spacing="10.0">
+         <children>
+            <Button fx:id="createGameButton" mnemonicParsing="false" onAction="#createGame" text="Create Game" />
+            <Button fx:id="joinGameButton" mnemonicParsing="false" onAction="#joinGame" text="Join Game" />
+         </children>
+      </HBox>
+      <Label fx:id="playerLabel" text="You are not in a game." />
+      <Label fx:id="statusLabel" maxWidth="460.0" text="Status" wrapText="true" />
+      <GridPane hgap="8.0" maxHeight="330.0" maxWidth="330.0" prefHeight="330.0" prefWidth="330.0" vgap="8.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="33.333" />
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="33.333" />
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="33.333" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints percentHeight="33.333" vgrow="ALWAYS" />
+            <RowConstraints percentHeight="33.333" vgrow="ALWAYS" />
+            <RowConstraints percentHeight="33.333" vgrow="ALWAYS" />
+         </rowConstraints>
+         <children>
+            <Button fx:id="button00" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton00" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <Button fx:id="button01" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton01" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Button fx:id="button02" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton02" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+            <Button fx:id="button10" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton10" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <Button fx:id="button11" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton11" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Button fx:id="button12" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton12" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+            <Button fx:id="button20" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton20" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <Button fx:id="button21" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton21" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Button fx:id="button22" maxHeight="Infinity" maxWidth="Infinity" mnemonicParsing="false" onAction="#pickedButton22" style="-fx-font-size: 36px; -fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+         </children>
+      </GridPane>
+   </children>
+</VBox>
