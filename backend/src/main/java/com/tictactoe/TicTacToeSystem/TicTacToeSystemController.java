@@ -28,23 +28,16 @@ public class TicTacToeSystemController {
     // * , produces = "application/json" is OPTIONAL since by default, it returns JSON
     // * format JSON: seek getters -> strip the get, make the remaining lowercase -> key -> value: the return of those getters
     @GetMapping(value = "/board", produces = "application/json")
-    public Board2D Board() {
-        return board;
-    }
+    public int[][] Board() {
+        return board.getStatus();
+   }
 
-    @GetMapping(value = "/human", produces = "application/json")
-    public Player HumanPLayer() {
-        return Khai;
-    }
-
-    @GetMapping(value = "/bot", produces = "application/json")
-    public Player ComputerPLayer() {
-        return Bot;
-    }
-
-    @PostMapping("move")
-    public Board2D makeMove(@RequestBody MoveRequest move) {
+    @PostMapping("/move")
+    public int[][] makeMove(@RequestBody MoveRequest move) {
         board.setCell(move.getPosition(), Khai.getId());
-        return board;
+        // TODO Check if the move is valid (e.g., the cell is empty, it's Khai's turn, etc.) before making the move
+        while(Bot.makeMove(board) == -1) {}//skip to the correct move
+        board.setCell(Bot.makeMove(board), Bot.getId());
+        return board.getStatus();
     }
 }

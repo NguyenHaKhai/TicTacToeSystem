@@ -189,4 +189,12 @@ public class Board2D extends Board{
         }
         return result;
     }
+
+    public int[][] getStatus(){
+        return status;
+    }
+
+    // public boolean updateBoard(int moveMade, int playerId){
+
+    // }
 }
