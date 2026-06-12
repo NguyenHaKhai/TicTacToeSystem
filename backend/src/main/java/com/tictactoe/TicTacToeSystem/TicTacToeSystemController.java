@@ -36,7 +36,10 @@ public class TicTacToeSystemController {
     public int[][] makeMove(@RequestBody MoveRequest move) {
         board.setCell(move.getPosition(), Khai.getId());
         // TODO Check if the move is valid (e.g., the cell is empty, it's Khai's turn, etc.) before making the move
-        while(Bot.makeMove(board) == -1) {}//skip to the correct move
+        int botMove = Bot.makeMove(board);
+        while(botMove == -1) { //skip to the correct move
+            botMove = Bot.makeMove(board);
+        }
         board.setCell(Bot.makeMove(board), Bot.getId());
         return board.getStatus();
     }
