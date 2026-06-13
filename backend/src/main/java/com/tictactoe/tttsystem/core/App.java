@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem.core;
+package com.tictactoe.tttsystem.core;
 
 /**
  * This is when main function resides, and I will update 

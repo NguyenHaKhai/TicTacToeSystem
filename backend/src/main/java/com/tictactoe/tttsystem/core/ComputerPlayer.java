@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem.core;
+package com.tictactoe.tttsystem.core;
 
 public class ComputerPlayer extends Player {
     private int move = 1;

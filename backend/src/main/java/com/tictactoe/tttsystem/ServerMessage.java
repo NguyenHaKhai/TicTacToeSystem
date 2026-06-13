@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem;
+package com.tictactoe.tttsystem;
 
 public record ServerMessage(GameState state, String boardMess) {
     

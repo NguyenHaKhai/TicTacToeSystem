@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem.core;
+package com.tictactoe.tttsystem.core;
 
 import java.io.InputStream;
 import java.util.Scanner;

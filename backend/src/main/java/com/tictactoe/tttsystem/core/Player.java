@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem.core;
+package com.tictactoe.tttsystem.core;
 
 public abstract class Player{
 

@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem.core;
+package com.tictactoe.tttsystem.core;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;

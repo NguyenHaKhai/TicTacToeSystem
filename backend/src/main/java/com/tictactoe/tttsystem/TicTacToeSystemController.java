@@ -1,23 +1,28 @@
-package com.tictactoe.TicTacToeSystem;
+package com.tictactoe.tttsystem;
+
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tictactoe.TicTacToeSystem.core.Board;
-import com.tictactoe.TicTacToeSystem.core.Board2D;
-import com.tictactoe.TicTacToeSystem.service.TicTacToeGameService;
-
-
+import com.tictactoe.tttsystem.core.Board;
+import com.tictactoe.tttsystem.core.Board2D;
+import com.tictactoe.tttsystem.service.TicTacToeBoardService;
+import com.tictactoe.tttsystem.service.TicTacToeGameService;
 
 @RestController
 public class TicTacToeSystemController {
 
     @Autowired
     private TicTacToeGameService gameService;
+
+    @Autowired
+    private TicTacToeBoardService boardService;
 
     // TODO: migrate board since it should not be here?
     static Board board = new Board2D();
@@ -66,4 +71,21 @@ public class TicTacToeSystemController {
 
         return ResponseEntity.ok(svMess);
     }
+
+    @GetMapping("/boards")
+    public ResponseEntity<List<Board>> getAllNodes() {
+        return ResponseEntity.ok(boardService.getAllNodes());
+    }
+
+    @GetMapping("/boards/{id}")
+    public ResponseEntity<Board> getNodeById(@PathVariable String id) {
+        Board board = boardService.getNodeById(id);
+
+        if (board == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(board);
+    }
+
 }

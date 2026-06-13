@@ -1,4 +1,4 @@
-package com.tictactoe.TicTacToeSystem.service;
+package com.tictactoe.tttsystem.service;
 
 public final class Constant {
     public static final int HUMAN_ID = 1;

@@ -1,18 +1,18 @@
-package com.tictactoe.TicTacToeSystem.service;
+package com.tictactoe.tttsystem.service;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Service;
 
-import com.tictactoe.TicTacToeSystem.GameState;
-import com.tictactoe.TicTacToeSystem.MoveRequest;
-import com.tictactoe.TicTacToeSystem.ServerMessage;
-import com.tictactoe.TicTacToeSystem.StartRequest;
-import com.tictactoe.TicTacToeSystem.core.Board;
-import com.tictactoe.TicTacToeSystem.core.ComputerPlayer;
-import com.tictactoe.TicTacToeSystem.core.HumanPlayer;
-import com.tictactoe.TicTacToeSystem.core.Player;
+import com.tictactoe.tttsystem.GameState;
+import com.tictactoe.tttsystem.MoveRequest;
+import com.tictactoe.tttsystem.ServerMessage;
+import com.tictactoe.tttsystem.StartRequest;
+import com.tictactoe.tttsystem.core.Board;
+import com.tictactoe.tttsystem.core.ComputerPlayer;
+import com.tictactoe.tttsystem.core.HumanPlayer;
+import com.tictactoe.tttsystem.core.Player;
 
 @Service
 public class TicTacToeGameService {
