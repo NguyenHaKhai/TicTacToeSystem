@@ -61,32 +61,17 @@ public class Board1D extends Board{
         }
     }
 
+    // ! may be depreacated
+    // public Board1D(int r, int c, String messBoard){
+    //     // for the cl-sv type 3
+        
+    // }
+
     // public void initializeBoard(){
     //     for(int i = 0; i < row * col; i++){
     //         status[i] = 0;
     //     }
     // }
-
-    // consider changing status[i] to a method get() to be 
-    // more abstract -> good for Board2D also
-    @Override
-    public String printBoard(){
-        String result = "";
-        for (int i = 0; i < getSize(); i++) {
-            printer.print("| " + getCell(i) + " ");
-
-            // for the cl-sv type 1, 2
-            result += "| " + getCell(i) + " ";
-            if ((i + 1) % getCol() == 0) {
-                printer.print("|\n");
-
-                // for the cl-sv type 1, 2
-                result += "|\n";
-            }
-        }
-        // result += "\n";
-        return result;
-    }
 
     // Here we assume the win mode is 3 consecutive symbols
     @Override
@@ -176,25 +161,6 @@ public class Board1D extends Board{
             if (cell == 0) return false;
         }
         return true;
-    }
-
-    // // copy board for testing
-    // public void copyBoard(int[] statusContents){
-    //     if(this.getSize() != statusContents.length){
-    //         System.out.println("Incompatible Size");
-    //         return;
-    //     }
-    //     System.arraycopy(statusContents, 0, status, 0, this.getSize());
-    // }
-
-    @Override
-    public String toMessage() {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
-    public void updateBoard(String boardMess) {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
 
 }
