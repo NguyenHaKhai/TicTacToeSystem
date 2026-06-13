@@ -10,10 +10,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tictactoe.tttsystem.core.Board;
-import com.tictactoe.tttsystem.core.Board2D;
-import com.tictactoe.tttsystem.service.TicTacToeBoardService;
+import com.tictactoe.tttsystem.model.GameInfo;
 import com.tictactoe.tttsystem.service.TicTacToeGameService;
+import com.tictactoe.tttsystem.service.TicTacToeInfoService;
 
 @RestController
 public class TicTacToeSystemController {
@@ -22,13 +21,7 @@ public class TicTacToeSystemController {
     private TicTacToeGameService gameService;
 
     @Autowired
-    private TicTacToeBoardService boardService;
-
-    // TODO: migrate board since it should not be here?
-    static Board board = new Board2D();
-    // static Player Khai = new HumanPlayer(1);
-    // static Player Bot = new ComputerPlayer(2);
-
+    private TicTacToeInfoService infoService;
 
     @GetMapping("/")
     public String Hello(){
@@ -37,10 +30,7 @@ public class TicTacToeSystemController {
 
     // * , produces = "application/json" is OPTIONAL since by default, it returns JSON
     // * format JSON: seek getters -> strip the get, make the remaining lowercase -> key -> value: the return of those getters
-    @GetMapping(value = "/board", produces = "application/json")
-    public String Board() {
-        return board.toMessage(); // change to string, may convert back to int[][] later
-   }
+
 
     // @PostMapping("/move")
     // public int[][] makeMove(@RequestBody MoveRequest move) {
@@ -57,13 +47,11 @@ public class TicTacToeSystemController {
     @PostMapping("/move")
     public ResponseEntity<ServerMessage> makeMove(@RequestBody MoveRequest move) {
         
-        ServerMessage svMess = gameService.updateBoard(move, board);
-        board.updateBoard(svMess.boardMess());
+        ServerMessage svMess = gameService.updateBoard(move);
 
         return ResponseEntity.ok(svMess);
     }
 
-    // not good, figure this out later
     @PostMapping("/start")
     public ResponseEntity<ServerMessage> startGame(@RequestBody StartRequest startMessage) {
         
@@ -73,19 +61,19 @@ public class TicTacToeSystemController {
     }
 
     @GetMapping("/boards")
-    public ResponseEntity<List<Board>> getAllNodes() {
-        return ResponseEntity.ok(boardService.getAllNodes());
+    public ResponseEntity<List<GameInfo>> getAllNodes() {
+        return ResponseEntity.ok(infoService.getAllNodes());
     }
 
     @GetMapping("/boards/{id}")
-    public ResponseEntity<Board> getNodeById(@PathVariable String id) {
-        Board board = boardService.getNodeById(id);
+    public ResponseEntity<GameInfo> getNodeById(@PathVariable String id) {
+        GameInfo gameInfo = infoService.getNodeById(id);
 
-        if (board == null) {
+        if (gameInfo == null) {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(board);
+        return ResponseEntity.ok(gameInfo);
     }
 
 }

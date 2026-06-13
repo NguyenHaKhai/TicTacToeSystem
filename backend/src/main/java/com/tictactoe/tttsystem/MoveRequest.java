@@ -1,6 +1,5 @@
 package com.tictactoe.tttsystem;
 
 // from client
-// consider adding the board later
-public record MoveRequest(int moveText) {
+public record MoveRequest(String id, String boardMess, int moveText) {
 }

@@ -2,6 +2,7 @@ package com.tictactoe.tttsystem.service;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -10,14 +11,25 @@ import com.tictactoe.tttsystem.MoveRequest;
 import com.tictactoe.tttsystem.ServerMessage;
 import com.tictactoe.tttsystem.StartRequest;
 import com.tictactoe.tttsystem.core.Board;
+import com.tictactoe.tttsystem.core.Board2D;
 import com.tictactoe.tttsystem.core.ComputerPlayer;
 import com.tictactoe.tttsystem.core.HumanPlayer;
 import com.tictactoe.tttsystem.core.Player;
+import com.tictactoe.tttsystem.model.GameInfo;
+import com.tictactoe.tttsystem.persistence.InfoRepository;
 
 @Service
 public class TicTacToeGameService {
+    private final InfoRepository infoRepository;
+
+    public TicTacToeGameService(InfoRepository infoRepository) {
+        this.infoRepository = infoRepository;
+    }
+
     // Handle game logic
-    public ServerMessage updateBoard(MoveRequest move, Board board){
+    public ServerMessage updateBoard(MoveRequest move){
+        Board board = new Board2D();
+        board.updateBoard(move.boardMess());
 
         Player human = new HumanPlayer(
             Constant.HUMAN_ID,
@@ -28,15 +40,15 @@ public class TicTacToeGameService {
         int humanMove = human.makeMove(board);
         GameState humanMoveState = mapHumanMoveState(humanMove);
         if (humanMoveState != GameState.CONT) {
-            return responseFor(humanMoveState, board);
+            return saveAndResponse(move.id(), humanMoveState, board);
         }
 
         board.setCell(humanMove, human.getId());
         if (board.checkWinner3() == human.getId()) {
-            return responseFor(GameState.WIN, board);
+            return saveAndResponse(move.id(), GameState.WIN, board);
         }
         if (board.isFull()) {
-            return responseFor(GameState.DRAW, board);
+            return saveAndResponse(move.id(), GameState.DRAW, board);
         }
 
         int computerMove = computer.makeMove(board);
@@ -46,23 +58,44 @@ public class TicTacToeGameService {
 
         board.setCell(computerMove, computer.getId());
         if (board.checkWinner3() == computer.getId()) {
-            return responseFor(GameState.LOST, board);
+            return saveAndResponse(move.id(), GameState.LOST, board);
         }
         if (board.isFull()) {
-            return responseFor(GameState.DRAW, board);
+            return saveAndResponse(move.id(), GameState.DRAW, board);
         }
 
-        return responseFor(GameState.CONT, board);
+        return saveAndResponse(move.id(), GameState.CONT, board);
     }
 
-    // Handle the start of the game: although this is not correct since user can just send any board
+    // Handle the start of the game without saving it yet.
     public ServerMessage makeBoard(StartRequest startMess){
-        return null;
+        Board board = new Board2D();
+
+        if (startMess.start() == Constant.COMPUTER_ID) {
+            Player computer = new ComputerPlayer(Constant.COMPUTER_ID);
+            int computerMove = computer.makeMove(board);
+            while (computerMove == -1) {
+                computerMove = computer.makeMove(board);
+            }
+            board.setCell(computerMove, computer.getId());
+        }
+
+        return responseFor(UUID.randomUUID().toString(), GameState.CONT, board);
     }
 
-    private ServerMessage responseFor(GameState state, Board board) {
+    private ServerMessage saveAndResponse(String id, GameState state, Board board) {
+        GameInfo gameInfo = new GameInfo();
+        gameInfo.setId(id);
+        gameInfo.setBoardMess(board.toMessage());
+        gameInfo.setGamestate(state);
+        infoRepository.save(gameInfo);
+
+        return responseFor(id, state, board);
+    }
+
+    private ServerMessage responseFor(String id, GameState state, Board board) {
         String boardMessage = board.toMessage();
-        return new ServerMessage(state, boardMessage);
+        return new ServerMessage(id, state, boardMessage);
     }
 
     private GameState mapHumanMoveState(int move) {
