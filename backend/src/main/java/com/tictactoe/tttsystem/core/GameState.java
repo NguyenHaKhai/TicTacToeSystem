@@ -1,4 +1,4 @@
-package com.tictactoe.tttsystem;
+package com.tictactoe.tttsystem.core;
 
 public enum GameState {
     INVALID,

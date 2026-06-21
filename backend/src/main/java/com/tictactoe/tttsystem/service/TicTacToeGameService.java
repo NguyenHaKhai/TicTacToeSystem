@@ -6,13 +6,13 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.tictactoe.tttsystem.GameState;
 import com.tictactoe.tttsystem.MoveRequest;
 import com.tictactoe.tttsystem.ServerMessage;
 import com.tictactoe.tttsystem.StartRequest;
 import com.tictactoe.tttsystem.core.Board;
 import com.tictactoe.tttsystem.core.Board2D;
 import com.tictactoe.tttsystem.core.ComputerPlayer;
+import com.tictactoe.tttsystem.core.GameState;
 import com.tictactoe.tttsystem.core.HumanPlayer;
 import com.tictactoe.tttsystem.core.Player;
 import com.tictactoe.tttsystem.model.GameInfo;
@@ -27,6 +27,7 @@ public class TicTacToeGameService {
     }
 
     // Handle game logic
+    // TODO: check whether the game id already included in the database
     public ServerMessage updateBoard(MoveRequest move){
         Board board = new Board2D();
         board.updateBoard(move.boardMess());
