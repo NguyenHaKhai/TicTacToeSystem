@@ -1,6 +1,6 @@
 package com.tictactoe.tttsystem.model;
 
-import com.tictactoe.tttsystem.GameState;
+import com.tictactoe.tttsystem.core.GameState;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
