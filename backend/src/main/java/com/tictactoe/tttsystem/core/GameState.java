@@ -8,5 +8,5 @@ public enum GameState {
     WIN,
     LOST,
     DRAW,
-    WAITING // for multiplayer mode
+    WAITING, // for multiplayer mode
 }
