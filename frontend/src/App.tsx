@@ -1,214 +1,111 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Client, type IMessage } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 import './App.css';
 
+type PlayerTurn = 'PLAYER1' | 'PLAYER2' | 'NA';
+type GameState = 'INVALID' | 'OCCUPIED' | 'END' | 'CONT' | 'WIN' | 'DRAW' | 'WAITING';
+type MultiplayerMessage = { id: string; state: GameState; boardMess: string; whoTurn: PlayerTurn };
+
+const emptyBoard = () => Array.from({ length: 3 }, () => [0, 0, 0]);
+
 function App() {
-	let [id, setId] = useState<string>();
+	const [id, setId] = useState<string>();
+	const [board, setBoard] = useState<number[][]>(emptyBoard);
+	const [gameState, setGameState] = useState<'not started' | 'started' | 'ended'>('not started');
+	const [mode, setMode] = useState<'single' | 'multi'>('single');
+	const [roomCode, setRoomCode] = useState('');
+	const [player, setPlayer] = useState<PlayerTurn>('NA');
+	const [turn, setTurn] = useState<PlayerTurn>('NA');
+	const [multiplayerState, setMultiplayerState] = useState<GameState>('WAITING');
+	const [message, setMessage] = useState('');
+	const stompClient = useRef<Client | null>(null);
 
-	let [board, setBoard] = useState<number[][]>([
-		[0, 0, 0],
-		[0, 0, 0],
-		[0, 0, 0]
-	]);
+	useEffect(() => () => { stompClient.current?.deactivate(); }, []);
 
-	let [gameState, setGameState] = useState<'not started' | 'started' | 'ended'>('not started');
-
-	// For your consideration: /new-game ?
-	// FYC: rename to turn (e.g initial_turn)
-	async function start(initial_start: number) {
+	async function start(initialStart: number) {
 		const response = await fetch('http://localhost:8080/start', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify({ start: initial_start })
+			method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ start: initialStart })
 		});
-
 		const data = await response.json();
-
-		// Defensive programmming
-		if (
-			data === null ||
-			typeof data !== 'object' ||
-			!('id' in data) ||
-			!('boardMess' in data) ||
-			typeof data.id != 'string' ||
-			typeof data.boardMess != 'string'
-		)
-			return;
-
-		setId(data.id);
-		setBoard(strTo2D(data.boardMess));
-		setGameState('started');
+		if (data === null || typeof data !== 'object' || !('id' in data) || !('boardMess' in data) || typeof data.id !== 'string' || typeof data.boardMess !== 'string') return;
+		setId(data.id); setBoard(strTo2D(data.boardMess)); setGameState('started');
 	}
 
 	async function play(index: number) {
-		// Early return / Guard clauses
+		if (mode === 'multi') return playMultiplayer(index);
 		if (gameState === 'not started') return alert('No game is started yet');
-		else if (gameState === 'ended') return alert('Game ended');
-
+		if (gameState === 'ended') return alert('Game ended');
 		const response = await fetch('http://localhost:8080/move', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				id: id,
-				boardMess: board.map((row) => row.join(' ')).join(' '),
-				moveText: index
-			})
+			method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ id, boardMess: board.map((row) => row.join(' ')).join(' '), moveText: index })
 		});
-
 		const data = await response.json();
-
 		setBoard(strTo2D(data.boardMess));
-
 		switch (data.state) {
-			case 'INVALID':
-				alert('Invalid, try again');
-				break;
-			case 'OCCUPIED':
-				alert('Occupied cell, try again');
-				break;
-			case 'CONT':
-				alert('Your turn!');
-				break;
-			case 'END':
-				alert('Game ended');
-				setGameState('ended');
-				break;
-			case 'WIN':
-				alert('You win!!!');
-				setGameState('ended');
-				break;
-			case 'LOST':
-				alert('You lost :( ');
-				setGameState('ended');
-				break;
-			case 'DRAW':
-				alert('You drawed');
-				setGameState('ended');
-				break;
+			case 'INVALID': case 'OCCUPIED': alert(data.state === 'INVALID' ? 'Invalid, try again' : 'Occupied cell, try again'); break;
+			case 'CONT': alert('Your turn!'); break;
+			case 'END': case 'WIN': case 'LOST': case 'DRAW': alert(data.state === 'WIN' ? 'You win!!!' : data.state); setGameState('ended'); break;
 		}
 	}
 
-	// * UTILS
-	function strTo2D(boardMess: string) {
-		const size = 3; // The width of each row
-		// TODO Change backend to send 2D array instead
-		// 1. Split into flat array: ["1", "2", "3", ...]
-		const flatArray = boardMess.split(' ');
-
-		const numberArray = flatArray.map((str) => parseInt(str));
-
-		// 2. Chunk into 2D array
-		const arr2DBoard = Array.from({ length: size }, (_, i) =>
-			numberArray.slice(i * size, (i + 1) * size)
-		);
-
-		return arr2DBoard;
+	async function createRoom() {
+		const response = await fetch('http://localhost:8080/create-room', {
+			method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ whoFirst: 'PLAYER1', format: '3x3' })
+		});
+		const data = await response.json() as MultiplayerMessage;
+		setRoomCode(data.id); setMessage(`Room created: ${data.id}`); connectToRoom(data, 'PLAYER1');
 	}
 
-	// TODO For unlimited
-	return (
-		<>
-			{/* For your consideration: Group radio button */}
+	async function joinRoom() {
+		if (!roomCode.trim()) return setMessage('Enter a room code first.');
+		const response = await fetch(`http://localhost:8080/join/${encodeURIComponent(roomCode.trim())}`, { method: 'POST' });
+		const data = await response.json() as MultiplayerMessage;
+		if (data.state === 'INVALID') return setMessage(data.boardMess);
+		connectToRoom(data, 'PLAYER2');
+	}
 
-			<div className="m-4 flex flex-col justify-center gap-4">
-				<div className="flex flex-row justify-center gap-4">
-					<button
-						className="btn btn-primary"
-						onClick={function () {
-							start(1);
-						}}
-					>
-						Start (You go first)
-					</button>
-					<button
-						className="btn btn-primary"
-						onClick={function () {
-							start(2);
-						}}
-					>
-						Start (AI go first)
-					</button>
-				</div>
-				<div className="flex justify-center">
-					<div className="grid grid-cols-3 gap-1">
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(1);
-							}}
-						>
-							{board[0][0] == 1 ? 'x' : board[0][0] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(2);
-							}}
-						>
-							{board[0][1] == 1 ? 'x' : board[0][1] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(3);
-							}}
-						>
-							{board[0][2] == 1 ? 'x' : board[0][2] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(4);
-							}}
-						>
-							{board[1][0] == 1 ? 'x' : board[1][0] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(5);
-							}}
-						>
-							{board[1][1] == 1 ? 'x' : board[1][1] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(6);
-							}}
-						>
-							{board[1][2] == 1 ? 'x' : board[1][2] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(7);
-							}}
-						>
-							{board[2][0] == 1 ? 'x' : board[2][0] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(8);
-							}}
-						>
-							{board[2][1] == 1 ? 'x' : board[2][1] == 2 ? 'o' : ''}
-						</button>
-						<button
-							className="size-16 border border-primary"
-							onClick={function () {
-								play(9);
-							}}
-						>
-							{board[2][2] == 1 ? 'x' : board[2][2] == 2 ? 'o' : ''}
-						</button>
-					</div>
-				</div>
-			</div>
-		</>
-	);
+	function connectToRoom(data: MultiplayerMessage, assignedPlayer: PlayerTurn) {
+		setId(data.id); setPlayer(assignedPlayer); setTurn(data.whoTurn); setBoard(strTo2D(data.boardMess)); setMultiplayerState(data.state); setMessage('');
+		const client = new Client({
+			webSocketFactory: () => new SockJS('http://localhost:8080/ws-tictactoe'),
+			reconnectDelay: 5000,
+			onConnect: () => client.subscribe(`/topic/game-state/${data.id}`, (frame: IMessage) => {
+				const update = JSON.parse(frame.body) as MultiplayerMessage;
+				setBoard(strTo2D(update.boardMess)); setTurn(update.whoTurn); setMultiplayerState(update.state);
+				if (update.state === 'WIN') setMessage(`${update.whoTurn} wins.`);
+				if (update.state === 'DRAW') setMessage('Draw game.');
+			})
+		});
+		stompClient.current?.deactivate(); stompClient.current = client; client.activate();
+	}
+
+	function playMultiplayer(index: number) {
+		if (!id || !stompClient.current || multiplayerState !== 'CONT') return setMessage('Create or join a room first.');
+		if (turn !== player) return setMessage(`Waiting for ${turn}.`);
+		stompClient.current.publish({ destination: `/app/multiplayer-move/${id}`, body: JSON.stringify({ id, boardMess: board.flat().join(' '), moveText: index, whoPlayed: player }) });
+	}
+
+	function strTo2D(boardMess: string) {
+		const values = boardMess.trim().split(/\s+/).map(Number);
+		return Array.from({ length: 3 }, (_, row) => values.slice(row * 3, row * 3 + 3));
+	}
+
+	return <main className="app-shell">
+		<header><p className="eyebrow">Tic tac toe</p><h1>Choose your opponent.</h1><div className="mode-tabs">
+			<button className={mode === 'single' ? 'active' : ''} onClick={() => setMode('single')}>Human vs computer</button>
+			<button className={mode === 'multi' ? 'active' : ''} onClick={() => setMode('multi')}>Human vs human</button>
+		</div></header>
+		<section className="controls">
+			{mode === 'single' ? <><button onClick={() => start(1)}>Start, you go first</button><button onClick={() => start(2)}>Start, computer goes first</button></> : <>
+				<button onClick={createRoom}>Create room as Player 1</button><label><span>Room code</span><input value={roomCode} onChange={(event) => setRoomCode(event.target.value)} /><button onClick={joinRoom}>Join as Player 2</button></label>
+			</>}
+		</section>
+		<p className="status">{mode === 'multi' ? (message || (id ? `Room ${id}. You are ${player}. ${turn} to move.` : 'Create a room or join one.')) : gameState === 'started' ? 'Your move.' : 'Start a game.'}</p>
+		<div className="board">{board.flat().map((cell, index) => <button key={index} aria-label={`Cell ${index + 1}`} onClick={() => play(index + 1)}>{cell === 1 ? 'X' : cell === 2 ? 'O' : ''}</button>)}</div>
+	</main>;
 }
 
 export default App;
