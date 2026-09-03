@@ -2,6 +2,7 @@ package com.tictactoe.tttsystem.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +14,7 @@ import com.tictactoe.tttsystem.service.TicTacToeMultiplayerService;
 
 // Phase 1 for multiplayer: create room by REST api
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 public class RoomController {
     @Autowired
     private TicTacToeMultiplayerService gameService; // Handles database logic
