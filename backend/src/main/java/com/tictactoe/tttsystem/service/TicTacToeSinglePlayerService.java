@@ -6,9 +6,6 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.tictactoe.tttsystem.MoveRequest;
-import com.tictactoe.tttsystem.ServerMessage;
-import com.tictactoe.tttsystem.StartRequest;
 import com.tictactoe.tttsystem.core.Board;
 import com.tictactoe.tttsystem.core.Board2D;
 import com.tictactoe.tttsystem.core.ComputerPlayer;
@@ -17,12 +14,15 @@ import com.tictactoe.tttsystem.core.HumanPlayer;
 import com.tictactoe.tttsystem.core.Player;
 import com.tictactoe.tttsystem.model.GameInfo;
 import com.tictactoe.tttsystem.persistence.InfoRepository;
+import com.tictactoe.tttsystem.playwithcomputer.MoveRequest;
+import com.tictactoe.tttsystem.playwithcomputer.ServerMessage;
+import com.tictactoe.tttsystem.playwithcomputer.StartRequest;
 
 @Service
-public class TicTacToeGameService {
+public class TicTacToeSinglePlayerService {
     private final InfoRepository infoRepository;
 
-    public TicTacToeGameService(InfoRepository infoRepository) {
+    public TicTacToeSinglePlayerService(InfoRepository infoRepository) {
         this.infoRepository = infoRepository;
     }
 

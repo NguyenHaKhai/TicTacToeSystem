@@ -1,4 +1,4 @@
-package com.tictactoe.tttsystem;
+package com.tictactoe.tttsystem.controller;
 
 import java.util.List;
 
@@ -12,15 +12,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tictactoe.tttsystem.model.GameInfo;
-import com.tictactoe.tttsystem.service.TicTacToeGameService;
+import com.tictactoe.tttsystem.playwithcomputer.MoveRequest;
+import com.tictactoe.tttsystem.playwithcomputer.ServerMessage;
+import com.tictactoe.tttsystem.playwithcomputer.StartRequest;
+import com.tictactoe.tttsystem.service.TicTacToeSinglePlayerService;
 import com.tictactoe.tttsystem.service.TicTacToeInfoService;
 
 @CrossOrigin(origins = "http://localhost:5173", maxAge = 3600)
 @RestController
-public class TicTacToeSystemController {
+public class SingleplayerController {
 
     @Autowired
-    private TicTacToeGameService gameService;
+    private TicTacToeSinglePlayerService gameService;
 
     @Autowired
     private TicTacToeInfoService infoService;
