@@ -83,9 +83,14 @@ function App() {
 	}
 
 	function playMultiplayer(index: number) {
-		if (!id || !stompClient.current || multiplayerState !== 'CONT') return setMessage('Create or join a room first.');
-		if (turn !== player) return setMessage(`Waiting for ${turn}.`);
-		stompClient.current.publish({ destination: `/app/multiplayer-move/${id}`, body: JSON.stringify({ id, boardMess: board.flat().join(' '), moveText: index, whoPlayed: player }) });
+        if(multiplayerState === "WAITING") 		stompClient.current.publish({ destination: `/app/multiplayer-move/${id}`, body: JSON.stringify({ id, boardMess: board.flat().join(' '), moveText: index, whoPlayed: player }) });
+        else{
+            //  || multiplayerState !== 'CONT' : consider adding this: I added it again yeah
+            if (!id || !stompClient.current || multiplayerState !== 'CONT') return setMessage('Create or join a room first.');
+            if (turn !== player) return setMessage(`Waiting for ${turn}.`);
+            stompClient.current.publish({ destination: `/app/multiplayer-move/${id}`, body: JSON.stringify({ id, boardMess: board.flat().join(' '), moveText: index, whoPlayed: player }) });
+        }
+        
 	}
 
 	function strTo2D(boardMess: string) {

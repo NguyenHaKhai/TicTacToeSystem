@@ -84,7 +84,8 @@ public class TicTacToeMultiplayerService {
         GameInfo gameInfo = infoOptional.get();
 
         if (gameInfo.getGamestate() != GameState.CONT) {
-            return new ServerMultiplayerMessage(gameId, GameState.INVALID, "Game is not ready for moves", PlayerTurn.NA);
+            // modify PLAYER1 since this is a workaround only
+            return new ServerMultiplayerMessage(gameId, gameInfo.getGamestate(), gameInfo.getBoardMess(), PlayerTurn.NA);
         }
 
         Board board = new Board2D();
