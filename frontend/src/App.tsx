@@ -69,6 +69,8 @@ function App() {
 
 	function connectToRoom(data: MultiplayerMessage, assignedPlayer: PlayerTurn) {
 		setId(data.id); setPlayer(assignedPlayer); setTurn(data.whoTurn); setBoard(strTo2D(data.boardMess)); setMultiplayerState(data.state); setMessage('');
+		const ws = new WebSocket("http://localhost:8080/ws-tictactoe")
+
 		const client = new Client({
 			webSocketFactory: () => new SockJS('http://localhost:8080/ws-tictactoe'),
 			reconnectDelay: 5000,
@@ -83,7 +85,7 @@ function App() {
 	}
 
 	function playMultiplayer(index: number) {
-        if(multiplayerState === "WAITING") 		stompClient.current.publish({ destination: `/app/multiplayer-move/${id}`, body: JSON.stringify({ id, boardMess: board.flat().join(' '), moveText: index, whoPlayed: player }) });
+        if(multiplayerState === "WAITING") 		stompClient?.current?.publish({ destination: `/app/multiplayer-move/${id}`, body: JSON.stringify({ id, boardMess: board.flat().join(' '), moveText: index, whoPlayed: player }) });
         else{
             //  || multiplayerState !== 'CONT' : consider adding this: I added it again yeah
             if (!id || !stompClient.current || multiplayerState !== 'CONT') return setMessage('Create or join a room first.');
@@ -108,7 +110,7 @@ function App() {
 				<button onClick={createRoom}>Create room as Player 1</button><label><span>Room code</span><input value={roomCode} onChange={(event) => setRoomCode(event.target.value)} /><button onClick={joinRoom}>Join as Player 2</button></label>
 			</>}
 		</section>
-		<p className="status">{mode === 'multi' ? (message || (id ? `Room ${id}. You are ${player}. ${turn} to move.` : 'Create a room or join one.')) : gameState === 'started' ? 'Your move.' : 'Start a game.'}</p>
+		<p className="status flex flex-col justify-center pl-4">{mode === 'multi' ? (message || (id ? `Room ${id}. You are ${player}. ${turn} to move.` : 'Create a room or join one.')) : gameState === 'started' ? 'Your move.' : 'Start a game.'}</p>
 		<div className="board">{board.flat().map((cell, index) => <button key={index} aria-label={`Cell ${index + 1}`} onClick={() => play(index + 1)}>{cell === 1 ? 'X' : cell === 2 ? 'O' : ''}</button>)}</div>
 	</main>;
 }

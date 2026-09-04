@@ -13,7 +13,7 @@ button { cursor: pointer; background: transparent; padding: .75rem 1rem; font-we
 button:hover, button.active { background: var(--ink); color: var(--acid); }
 .controls { margin: 2rem 0 1.25rem; }
 label { gap: .5rem; } label span { flex-basis: 100%; } input { width: 15rem; padding: .7rem; background: #fffdf7; }
-.status { min-height: 1.5rem; margin: 2rem 0 1rem; }
+.status { min-height: 1.5rem; width: 500px; margin: 2rem 0 1rem; }
 .board { display: grid; grid-template-columns: repeat(3, minmax(5rem, 1fr)); gap: .6rem; max-width: 430px; }
 .board button { aspect-ratio: 1; padding: 0; font-size: clamp(2.5rem, 12vw, 5rem); line-height: 1; background: #fffdf7; }
 .board button:hover { background: var(--acid); color: var(--ink); }
