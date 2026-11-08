@@ -3,6 +3,21 @@ import { Client, type IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import './App.css';
 
+/* 
+
+public enum Day {
+    SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY
+}
+
+void printDay(Day day) {
+}
+
+printDay(Day.SUNDAY)
+
+*/
+
+// TODO: implement /api
+
 type PlayerTurn = 'PLAYER1' | 'PLAYER2' | 'NA';
 type GameState = 'INVALID' | 'OCCUPIED' | 'END' | 'CONT' | 'WIN' | 'DRAW' | 'WAITING';
 type MultiplayerMessage = { id: string; state: GameState; boardMess: string; whoTurn: PlayerTurn };
