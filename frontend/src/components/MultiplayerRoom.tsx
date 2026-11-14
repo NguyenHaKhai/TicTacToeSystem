@@ -3,6 +3,7 @@ import { Client, type IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import type { GameState, MultiplayerMessage, PlayerTurn } from '../types/game';
 import { API_BASE_URL, emptyBoard, strTo2D } from '../utils/board';
+import { getStatusClassName, type StatusTone } from '../utils/status';
 import { Board } from './Board';
 
 type MultiplayerRoomProps = {
@@ -49,6 +50,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 	const [turn, setTurn] = useState<PlayerTurn>('NA');
 	const [multiplayerState, setMultiplayerState] = useState<GameState>('WAITING');
 	const [message, setMessage] = useState('');
+	const [statusTone, setStatusTone] = useState<StatusTone>('default');
 	const [copied, setCopied] = useState(false);
 	const [isJoining, setIsJoining] = useState(false);
 	const [joinError, setJoinError] = useState<string | null>(null);
@@ -69,6 +71,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 		setBoard(strTo2D(data.boardMess));
 		setMultiplayerState(data.state);
 		setMessage('');
+		setStatusTone('default');
 
 		const client = new Client({
 			webSocketFactory: () => new SockJS(`${API_BASE_URL}/ws-tictactoe`),
@@ -81,14 +84,19 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 					setMultiplayerState(update.state);
 					if (update.state === 'WIN') {
 						setMessage(`${update.whoTurn} wins.`);
+						setStatusTone(update.whoTurn === assignedPlayer ? 'win' : 'loss');
 					} else if (update.state === 'DRAW') {
 						setMessage('Draw game.');
+						setStatusTone('draw');
 					} else if (update.state === 'OCCUPIED') {
 						setMessage('Occupied cell, try again.');
+						setStatusTone('invalid');
 					} else if (update.state === 'INVALID') {
 						setMessage('Invalid move, try again.');
+						setStatusTone('invalid');
 					} else {
 						setMessage('');
+						setStatusTone('default');
 					}
 				});
 			}
@@ -220,15 +228,19 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 
 	function playMultiplayer(index: number) {
 		if (!id || !stompClient.current) {
+			setStatusTone('invalid');
 			return setMessage('Create or join a room first.');
 		}
 		if (multiplayerState === 'WAITING') {
+			setStatusTone('invalid');
 			return setMessage('Waiting for your buddy to join before making a move.');
 		}
 		if (multiplayerState !== 'CONT') {
+			setStatusTone('invalid');
 			return setMessage('Game is not in progress.');
 		}
 		if (turn !== player) {
+			setStatusTone('invalid');
 			return setMessage(`Waiting for ${turn}.`);
 		}
 		stompClient.current.publish({
@@ -282,17 +294,17 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 			</header>
 
 			{isJoining ? (
-				<p className="status">Joining room {pathGameCode}...</p>
+				<p className={getStatusClassName('default')}>Joining room {pathGameCode}...</p>
 			) : joinError ? (
 				<div>
-					<p className="status text-error">{joinError}</p>
+					<p className={getStatusClassName('invalid')}>{joinError}</p>
 					<div className="game-actions">
 						<button onClick={leaveGame}>&larr; Back to Home</button>
 					</div>
 				</div>
 			) : !activeGameId ? (
 				<div>
-					<p className="status">No active game room found.</p>
+					<p className={getStatusClassName('default')}>No active game room found.</p>
 					<div className="game-actions">
 						<button onClick={leaveGame}>&larr; Back to Home</button>
 					</div>
@@ -325,7 +337,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 						<span>You: {formatPlayerLabel(player)}</span>
 					</div>
 
-					<p className="status">
+					<p className={getStatusClassName(statusTone)}>
 						{getRoomStatusText(message, multiplayerState, turn, player)}
 					</p>
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { MultiplayerMessage } from '../types/game';
 import { API_BASE_URL } from '../utils/board';
+import { getStatusClassName } from '../utils/status';
 
 type MultiplayerLobbyProps = {
 	onRoomCreated: (roomData: MultiplayerMessage) => void;
@@ -38,7 +39,7 @@ export function MultiplayerLobby({ onRoomCreated }: MultiplayerLobbyProps) {
 				</button>
 			</section>
 
-			<p className="status flex flex-col justify-center p-4">
+			<p className={getStatusClassName(errorMessage ? 'invalid' : 'default')}>
 				{errorMessage || 'Click "challenge a buddy" to create a room and invite a friend.'}
 			</p>
 		</>

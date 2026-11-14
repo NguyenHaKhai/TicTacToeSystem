@@ -1,11 +1,22 @@
 import { useState } from 'react';
 import { API_BASE_URL, emptyBoard, strTo2D } from '../utils/board';
+import { getStatusClassName, type StatusTone } from '../utils/status';
 import { Board } from './Board';
+
+const END_STATE_TONES: Record<string, StatusTone> = {
+	WIN: 'win',
+	LOST: 'loss',
+	DRAW: 'draw'
+};
 
 export function SinglePlayerGame() {
 	const [id, setId] = useState<string>('');
 	const [board, setBoard] = useState<number[][]>(emptyBoard);
 	const [gameState, setGameState] = useState<'not started' | 'started' | 'ended'>('not started');
+	const [status, setStatus] = useState<{ message: string; tone: StatusTone }>({
+		message: 'Start a game.',
+		tone: 'default'
+	});
 
 	async function start(initialStart: number) {
 		const response = await fetch(`${API_BASE_URL}/start`, {
@@ -27,11 +38,18 @@ export function SinglePlayerGame() {
 		setId(data.id);
 		setBoard(strTo2D(data.boardMess));
 		setGameState('started');
+		setStatus({ message: 'Your move.', tone: 'default' });
 	}
 
 	async function playSingle(index: number) {
-		if (gameState === 'not started') return alert('No game is started yet');
-		if (gameState === 'ended') return alert('Game ended');
+		if (gameState === 'not started') {
+			setStatus({ message: 'No game is started yet', tone: 'invalid' });
+			return;
+		}
+		if (gameState === 'ended') {
+			setStatus({ message: 'Game ended', tone: 'invalid' });
+			return;
+		}
 
 		const response = await fetch(`${API_BASE_URL}/move`, {
 			method: 'POST',
@@ -48,16 +66,22 @@ export function SinglePlayerGame() {
 		switch (data.state) {
 			case 'INVALID':
 			case 'OCCUPIED':
-				alert(data.state === 'INVALID' ? 'Invalid, try again' : 'Occupied cell, try again');
+				setStatus({
+					message: data.state === 'INVALID' ? 'Invalid, try again' : 'Occupied cell, try again',
+					tone: 'invalid'
+				});
 				break;
 			case 'CONT':
-				alert('Your turn!');
+				setStatus({ message: 'Your turn!', tone: 'default' });
 				break;
 			case 'END':
 			case 'WIN':
 			case 'LOST':
 			case 'DRAW':
-				alert(data.state === 'WIN' ? 'You win!!!' : data.state);
+				setStatus({
+					message: data.state === 'WIN' ? 'You win!!!' : data.state,
+					tone: END_STATE_TONES[data.state] ?? 'default'
+				});
 				setGameState('ended');
 				break;
 		}
@@ -70,9 +94,7 @@ export function SinglePlayerGame() {
 				<button onClick={() => start(2)}>Start, computer goes first</button>
 			</section>
 
-			<p className="status flex flex-col justify-center p-4">
-				{gameState === 'started' ? 'Your move.' : 'Start a game.'}
-			</p>
+			<p className={getStatusClassName(status.tone)}>{status.message}</p>
 
 			<Board board={board} onCellClick={playSingle} />
 		</>
