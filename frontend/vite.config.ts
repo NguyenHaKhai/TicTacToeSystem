@@ -7,6 +7,6 @@ export default defineConfig({
 	plugins: [react(), tailwindcss()],
 	define: {
 		// Polyfill global for STOMP/SockJS
-		global: 'window',
-	},
+		global: 'window'
+	}
 });
