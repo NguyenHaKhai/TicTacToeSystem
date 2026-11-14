@@ -65,6 +65,8 @@ public class TicTacToeMultiplayerService {
         
         // TODO: this one is not fully handle since the gameInfo doesnt contain whoTurns
         // Here we are assuming PLAYER1 always plays first
+        // I mean it doesnt really matter though: player 1 plays first is what we define
+        // however, design choice is: store which player id(unique) plays first, that simplifies the info
         return new ServerMultiplayerMessage(gameInfo.getId(), gameInfo.getGamestate(), gameInfo.getBoardMess(), PlayerTurn.PLAYER1);
     }
 

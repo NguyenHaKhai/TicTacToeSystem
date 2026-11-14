@@ -70,7 +70,7 @@ export function SinglePlayerGame() {
 				<button onClick={() => start(2)}>Start, computer goes first</button>
 			</section>
 
-			<p className="status flex flex-col justify-center pl-4">
+			<p className="status flex flex-col justify-center p-4">
 				{gameState === 'started' ? 'Your move.' : 'Start a game.'}
 			</p>
 

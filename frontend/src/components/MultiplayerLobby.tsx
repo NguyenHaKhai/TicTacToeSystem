@@ -38,7 +38,7 @@ export function MultiplayerLobby({ onRoomCreated }: MultiplayerLobbyProps) {
 				</button>
 			</section>
 
-			<p className="status flex flex-col justify-center pl-4">
+			<p className="status flex flex-col justify-center p-4">
 				{errorMessage || 'Click "challenge a buddy" to create a room and invite a friend.'}
 			</p>
 		</>
