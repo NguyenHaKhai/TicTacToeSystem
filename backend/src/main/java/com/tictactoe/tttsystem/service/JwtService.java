@@ -8,6 +8,7 @@ import java.util.UUID;
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
 import com.tictactoe.tttsystem.model.User;
@@ -74,5 +75,15 @@ public class JwtService {
 
     public Duration getExpiration() {
         return expiration;
+    }
+
+    public ResponseCookie buildAccessTokenCookie(String jwt) {
+        return ResponseCookie.from("access_token", jwt)
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("Lax")
+            .path("/")
+            .maxAge(expiration)
+            .build();
     }
 }

@@ -1,6 +1,7 @@
 package com.tictactoe.tttsystem.config;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -64,7 +65,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
             return;
         }
 
-        String email = rawEmail.trim();
+        String email = rawEmail.trim().toLowerCase(Locale.ROOT);
         Optional<User> resolvedUser = resolveOrCreateUser(googleId, email, name);
         if (resolvedUser.isEmpty()) {
             redirectToError(request, response, "account_link_required");
@@ -73,13 +74,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
         String jwt = jwtService.generateToken(resolvedUser.get());
 
-        ResponseCookie cookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE_NAME, jwt)
-            .httpOnly(true)
-            .secure(true)
-            .sameSite("Lax")
-            .path("/")
-            .maxAge(jwtService.getExpiration())
-            .build();
+        ResponseCookie cookie = jwtService.buildAccessTokenCookie(jwt);
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
         clearAuthenticationAttributes(request);
