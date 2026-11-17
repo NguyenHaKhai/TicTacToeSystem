@@ -79,4 +79,23 @@ class AuthEntitiesRepositoryTest {
         );
         assertTrue(expiredToken.isExpired());
     }
+
+    @Test
+    void googleIdLookupAndUniqueConstraintWorkWhileNullsCoexist() {
+        User localOne = new User("local1@example.com", "hash1", "Local One", Set.of(AuthProvider.LOCAL));
+        User localTwo = new User("local2@example.com", "hash2", "Local Two", Set.of(AuthProvider.LOCAL));
+        userRepository.saveAndFlush(localOne);
+        userRepository.saveAndFlush(localTwo);
+
+        User googleUser = new User("g1@example.com", null, "Google One", Set.of(AuthProvider.GOOGLE));
+        googleUser.setGoogleId("google-sub-123");
+        userRepository.saveAndFlush(googleUser);
+
+        User found = userRepository.findByGoogleId("google-sub-123").orElseThrow();
+        assertEquals("g1@example.com", found.getEmail());
+
+        User duplicateGoogle = new User("g2@example.com", null, "Google Two", Set.of(AuthProvider.GOOGLE));
+        duplicateGoogle.setGoogleId("google-sub-123");
+        assertThrows(DataIntegrityViolationException.class, () -> userRepository.saveAndFlush(duplicateGoogle));
+    }
 }

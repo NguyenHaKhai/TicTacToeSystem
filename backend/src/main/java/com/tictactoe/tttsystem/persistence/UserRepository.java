@@ -12,5 +12,7 @@ import com.tictactoe.tttsystem.model.User;
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmail(String email);
 
+    Optional<User> findByGoogleId(String googleId);
+
     boolean existsByEmail(String email);
 }
