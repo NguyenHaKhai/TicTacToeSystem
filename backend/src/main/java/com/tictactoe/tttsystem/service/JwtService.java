@@ -22,6 +22,7 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
+    public static final String ACCESS_TOKEN_COOKIE_NAME = "access_token";
     private static final Duration DEFAULT_EXPIRATION = Duration.ofHours(1);
 
     private final SecretKey signingKey;
@@ -78,12 +79,20 @@ public class JwtService {
     }
 
     public ResponseCookie buildAccessTokenCookie(String jwt) {
-        return ResponseCookie.from("access_token", jwt)
+        return buildCookie(jwt, expiration);
+    }
+
+    public ResponseCookie buildClearAccessTokenCookie() {
+        return buildCookie("", Duration.ZERO);
+    }
+
+    private static ResponseCookie buildCookie(String value, Duration maxAge) {
+        return ResponseCookie.from(ACCESS_TOKEN_COOKIE_NAME, value)
             .httpOnly(true)
             .secure(true)
             .sameSite("Lax")
             .path("/")
-            .maxAge(expiration)
+            .maxAge(maxAge)
             .build();
     }
 }

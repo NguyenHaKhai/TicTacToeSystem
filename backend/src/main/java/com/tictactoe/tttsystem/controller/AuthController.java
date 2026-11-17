@@ -15,10 +15,12 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -80,6 +82,9 @@ public class AuthController {
     }
 
     public record AuthResponse(String token, UUID id, String email, String name) {
+    }
+
+    public record UserProfileResponse(UUID id, String email, String name, Set<AuthProvider> authProviders) {
     }
 
     @PostMapping("/register")
@@ -194,6 +199,27 @@ public class AuthController {
         passwordResetTokenRepository.delete(resetToken);
 
         return ResponseEntity.ok(Map.of("message", "Password has been reset successfully."));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> currentUser(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Unauthorized"));
+        }
+
+        return userRepository.findByEmail(authentication.getName())
+            .<ResponseEntity<?>>map(user -> ResponseEntity.ok(
+                new UserProfileResponse(user.getId(), user.getEmail(), user.getName(), user.getAuthProviders())
+            ))
+            .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Unauthorized")));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout() {
+        ResponseCookie cleared = jwtService.buildClearAccessTokenCookie();
+        return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, cleared.toString())
+            .body(Map.of("message", "Logged out successfully."));
     }
 
     private ResponseEntity<AuthResponse> buildAuthSuccessResponse(HttpStatus status, User user) {
