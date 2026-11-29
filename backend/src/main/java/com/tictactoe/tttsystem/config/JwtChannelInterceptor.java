@@ -31,19 +31,13 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         }
 
         if (StompCommand.CONNECT.equals(accessor.getCommand())) {
-            String token = resolveToken(accessor)
-                .orElseThrow(() -> new AccessDeniedException("Missing JWT for WebSocket connection"));
-
-            UsernamePasswordAuthenticationToken authentication = jwtAuthenticationSupport
-                .authenticateToken(token)
-                .orElseThrow(() -> new AccessDeniedException("Invalid or expired JWT for WebSocket connection"));
-
-            accessor.setUser(authentication);
-        } else if (
-            (StompCommand.SEND.equals(accessor.getCommand()) || StompCommand.SUBSCRIBE.equals(accessor.getCommand()))
-                && accessor.getUser() == null
-        ) {
-            throw new AccessDeniedException("Unauthenticated STOMP session");
+            Optional<String> tokenOpt = resolveToken(accessor);
+            if (tokenOpt.isPresent()) {
+                UsernamePasswordAuthenticationToken authentication = jwtAuthenticationSupport
+                    .authenticateToken(tokenOpt.get())
+                    .orElseThrow(() -> new AccessDeniedException("Invalid or expired JWT for WebSocket connection"));
+                accessor.setUser(authentication);
+            }
         }
 
         return message;

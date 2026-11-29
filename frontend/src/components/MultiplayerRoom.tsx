@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Client, type IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import type { GameState, MultiplayerMessage, PlayerTurn } from '../types/game';
+import { apiFetch } from '../utils/api';
 import { API_BASE_URL, emptyBoard, strTo2D } from '../utils/board';
 import { getStatusClassName, type StatusTone } from '../utils/status';
 import { Board } from './Board';
+import { Navbar } from './Navbar';
 
 type MultiplayerRoomProps = {
 	pathGameCode: string;
@@ -73,8 +75,9 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 		setMessage('');
 		setStatusTone('default');
 
+		const wsEndpoint = API_BASE_URL ? `${API_BASE_URL}/ws-tictactoe` : '/ws-tictactoe';
 		const client = new Client({
-			webSocketFactory: () => new SockJS(`${API_BASE_URL}/ws-tictactoe`),
+			webSocketFactory: () => new SockJS(wsEndpoint),
 			reconnectDelay: 5000,
 			onConnect: () => {
 				client.subscribe(`/topic/game-state/${data.id}`, (frame: IMessage) => {
@@ -123,7 +126,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 			}
 			const savedRole = sessionStorage.getItem(`ttt_role_${pathGameCode}`) as PlayerTurn | null;
 			if (savedRole === 'PLAYER1' || savedRole === 'PLAYER2') {
-				fetch(`${API_BASE_URL}/boards/${pathGameCode}`)
+				apiFetch(`/boards/${pathGameCode}`)
 					.then((res) => (res.ok ? res.json() : null))
 					.then((info) => {
 						if (!info) {
@@ -150,7 +153,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 
 				setIsJoining(true);
 				setJoinError(null);
-				fetch(`${API_BASE_URL}/join/${encodeURIComponent(pathGameCode)}`, {
+				apiFetch(`/join/${encodeURIComponent(pathGameCode)}`, {
 					method: 'POST'
 				})
 					.then((res) => res.json())
@@ -181,7 +184,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 			if (storedRoom) {
 				const savedRole =
 					(sessionStorage.getItem(`ttt_role_${storedRoom}`) as PlayerTurn) || 'PLAYER1';
-				fetch(`${API_BASE_URL}/boards/${storedRoom}`)
+				apiFetch(`/boards/${storedRoom}`)
 					.then((res) => (res.ok ? res.json() : null))
 					.then((info) => {
 						if (info) {
@@ -207,7 +210,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 
 		const interval = setInterval(async () => {
 			try {
-				const res = await fetch(`${API_BASE_URL}/boards/${id}`);
+				const res = await apiFetch(`/boards/${id}`);
 				if (res.ok) {
 					const data = await res.json();
 					if (data.gamestate === 'CONT') {
@@ -288,6 +291,7 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 
 	return (
 		<main className="app-shell">
+			<Navbar />
 			<header>
 				<p className="eyebrow">Tic tac toe &bull; Multiplayer</p>
 				<h1>Game Room</h1>
@@ -299,14 +303,18 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 				<div>
 					<p className={getStatusClassName('invalid')}>{joinError}</p>
 					<div className="game-actions">
-						<button onClick={leaveGame}>&larr; Back to Home</button>
+						<button type="button" onClick={leaveGame}>
+							&larr; Back to Dashboard
+						</button>
 					</div>
 				</div>
 			) : !activeGameId ? (
 				<div>
 					<p className={getStatusClassName('default')}>No active game room found.</p>
 					<div className="game-actions">
-						<button onClick={leaveGame}>&larr; Back to Home</button>
+						<button type="button" onClick={leaveGame}>
+							&larr; Back to Dashboard
+						</button>
 					</div>
 				</div>
 			) : (
@@ -346,7 +354,9 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 					)}
 
 					<div className="game-actions">
-						<button onClick={leaveGame}>&larr; Leave game</button>
+						<button type="button" onClick={leaveGame}>
+							&larr; Leave game
+						</button>
 					</div>
 				</>
 			)}

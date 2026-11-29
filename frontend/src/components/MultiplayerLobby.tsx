@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MultiplayerMessage } from '../types/game';
-import { API_BASE_URL } from '../utils/board';
+import { apiFetch } from '../utils/api';
 import { getStatusClassName } from '../utils/status';
 
 type MultiplayerLobbyProps = {
@@ -15,11 +15,14 @@ export function MultiplayerLobby({ onRoomCreated }: MultiplayerLobbyProps) {
 		setIsCreating(true);
 		setErrorMessage('');
 		try {
-			const response = await fetch(`${API_BASE_URL}/create-room`, {
+			const response = await apiFetch('/create-room', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ whoFirst: 'PLAYER1', format: '3x3' })
 			});
+			if (!response.ok) {
+				setErrorMessage('Failed to create room. Please ensure you are signed in.');
+				return;
+			}
 			const data = (await response.json()) as MultiplayerMessage;
 			sessionStorage.setItem('ttt_active_room', data.id);
 			sessionStorage.setItem(`ttt_role_${data.id}`, 'PLAYER1');
@@ -34,7 +37,7 @@ export function MultiplayerLobby({ onRoomCreated }: MultiplayerLobbyProps) {
 	return (
 		<>
 			<section className="controls">
-				<button onClick={challengeBuddy} disabled={isCreating}>
+				<button type="button" onClick={challengeBuddy} disabled={isCreating}>
 					{isCreating ? 'Creating room...' : 'challenge a buddy'}
 				</button>
 			</section>

@@ -83,15 +83,15 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    void unauthenticatedRequestsToProtectedEndpointsReturn401() throws Exception {
-        mockMvc.perform(get("/boards"))
-            .andExpect(status().isUnauthorized());
-
+    void unauthenticatedRequestsToProtectedEndpointsReturn401AndGameEndpointsArePublic() throws Exception {
         mockMvc.perform(get("/api/auth/me"))
             .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(post("/create-room").contentType("application/json").content("{}"))
-            .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/boards"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(post("/create-room").contentType("application/json").content("{\"whoFirst\":\"PLAYER1\",\"format\":\"3x3\"}"))
+            .andExpect(status().isOk());
     }
 
     @Test
@@ -187,21 +187,16 @@ class SecurityIntegrationTest {
         assertNotNull(cookieAccessor.getUser());
         assertEquals("ws@example.com", cookieAccessor.getUser().getName());
 
-        // 3. Missing token rejected
+        // 3. Missing token allowed for guest multiplayer
         StompHeaderAccessor missingAccessor = StompHeaderAccessor.create(StompCommand.CONNECT);
         missingAccessor.setSessionAttributes(new HashMap<>());
         Message<byte[]> missingConnect = MessageBuilder.createMessage(new byte[0], missingAccessor.getMessageHeaders());
-        assertThrows(AccessDeniedException.class, () -> jwtChannelInterceptor.preSend(missingConnect, dummyChannel));
+        assertNotNull(jwtChannelInterceptor.preSend(missingConnect, dummyChannel));
 
         // 4. Invalid token rejected
         StompHeaderAccessor invalidAccessor = StompHeaderAccessor.create(StompCommand.CONNECT);
         invalidAccessor.setNativeHeader(HttpHeaders.AUTHORIZATION, "Bearer invalid.jwt.token");
         Message<byte[]> invalidConnect = MessageBuilder.createMessage(new byte[0], invalidAccessor.getMessageHeaders());
         assertThrows(AccessDeniedException.class, () -> jwtChannelInterceptor.preSend(invalidConnect, dummyChannel));
-
-        // 5. Unauthenticated SEND rejected
-        StompHeaderAccessor sendAccessor = StompHeaderAccessor.create(StompCommand.SEND);
-        Message<byte[]> unauthSend = MessageBuilder.createMessage(new byte[0], sendAccessor.getMessageHeaders());
-        assertThrows(AccessDeniedException.class, () -> jwtChannelInterceptor.preSend(unauthSend, dummyChannel));
     }
 }

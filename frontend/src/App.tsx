@@ -1,78 +1,92 @@
 import { useEffect, useState } from 'react';
 import './App.css';
-import { MultiplayerLobby } from './components/MultiplayerLobby';
 import { MultiplayerRoom } from './components/MultiplayerRoom';
-import { SinglePlayerGame } from './components/SinglePlayerGame';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { DashboardPage } from './pages/DashboardPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { LoginPage } from './pages/LoginPage';
+import { OAuth2RedirectPage } from './pages/OAuth2RedirectPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { RouterProvider, useLocation, useNavigate } from './router';
 import type { MultiplayerMessage } from './types/game';
 
-function App() {
-	const [currentPath, setCurrentPath] = useState(window.location.pathname);
-	const [mode, setMode] = useState<'single' | 'multi'>('single');
+function AppRoutes() {
+	const { pathname } = useLocation();
+	const navigate = useNavigate();
 	const [createdRoom, setCreatedRoom] = useState<MultiplayerMessage | null>(null);
 
-	const navigate = (to: string) => {
-		window.history.pushState({}, '', to);
-		setCurrentPath(to);
-	};
-
 	useEffect(() => {
-		const handlePopState = () => {
-			setCurrentPath(window.location.pathname);
-		};
-		window.addEventListener('popstate', handlePopState);
-		return () => window.removeEventListener('popstate', handlePopState);
-	}, []);
+		if (pathname === '/') {
+			window.history.replaceState({}, '', '/dashboard');
+		}
+	}, [pathname]);
 
-	const isGamePage = currentPath.startsWith('/game');
-	const pathGameCode = currentPath.replace(/^\/game\/?/, '').split('/')[0] || '';
+	if (pathname === '/login') {
+		return <LoginPage />;
+	}
 
-	if (isGamePage) {
+	if (pathname === '/register') {
+		return <RegisterPage />;
+	}
+
+	if (pathname === '/oauth2/redirect') {
+		return <OAuth2RedirectPage />;
+	}
+
+	if (pathname === '/forgot-password') {
+		return <ForgotPasswordPage />;
+	}
+
+	if (pathname === '/reset-password') {
+		return <ResetPasswordPage />;
+	}
+
+	if (pathname === '/settings') {
+		return (
+			<ProtectedRoute>
+				<SettingsPage />
+			</ProtectedRoute>
+		);
+	}
+
+	if (pathname.startsWith('/game')) {
+		const pathGameCode = pathname.replace(/^\/game\/?/, '').split('/')[0] || '';
 		return (
 			<MultiplayerRoom
 				pathGameCode={pathGameCode}
 				initialRoom={createdRoom}
 				onLeave={() => {
 					setCreatedRoom(null);
-					navigate('/');
+					navigate('/dashboard');
 				}}
 			/>
 		);
 	}
 
 	return (
-		<main className="app-shell">
-			<header>
-				<p className="eyebrow">Tic tac toe</p>
-				<h1>Choose your opponent.</h1>
-				<div className="mode-tabs">
-					<button
-						className={mode === 'single' ? 'active' : ''}
-						onClick={() => setMode('single')}
-					>
-						Human vs computer
-					</button>
-					<button
-						className={mode === 'multi' ? 'active' : ''}
-						onClick={() => setMode('multi')}
-					>
-						Human vs human
-					</button>
-				</div>
-			</header>
-
-			{mode === 'single' ? (
-				<SinglePlayerGame />
-			) : (
-				<MultiplayerLobby
-					onRoomCreated={(roomData) => {
-						setCreatedRoom(roomData);
-						navigate('/game');
-					}}
-				/>
-			)}
-		</main>
+		<DashboardPage
+			onRoomCreated={(roomData) => {
+				setCreatedRoom(roomData);
+				navigate('/game');
+			}}
+		/>
 	);
 }
 
-// export keyword: allow other file to call the function
+function App() {
+	return (
+		<RouterProvider>
+			<ToastProvider>
+				<AuthProvider>
+					<AppRoutes />
+				</AuthProvider>
+			</ToastProvider>
+		</RouterProvider>
+	);
+}
+
 export default App;

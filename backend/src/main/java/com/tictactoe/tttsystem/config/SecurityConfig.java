@@ -61,6 +61,12 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
+                    "/",
+                    "/start",
+                    "/move",
+                    "/create-room",
+                    "/join/**",
+                    "/boards/**",
                     "/api/auth/register",
                     "/api/auth/login",
                     "/api/auth/forgot-password",

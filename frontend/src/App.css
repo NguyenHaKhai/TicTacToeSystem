@@ -5,22 +5,48 @@
 	--paper: #f3f0e8;
 	--acid: #d8ef72;
 	--line: #17211f;
+	--surface: #fffdf7;
+	--danger: #b91c1c;
+	--danger-bg: #fef2f2;
+	--success: #166534;
+	--success-bg: #f0fdf4;
 }
+
 * {
 	box-sizing: border-box;
 }
+
 body {
 	margin: 0;
 	background: radial-gradient(circle at 80% 10%, #d8ef72 0 12%, transparent 32%), var(--paper);
 	color: var(--ink);
 }
+
+.visually-hidden {
+	position: absolute;
+	clip-path: inset(50%);
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	white-space: nowrap;
+}
+
 .app-shell {
+	position: relative;
 	max-width: 760px;
 	min-height: 100vh;
 	margin: auto;
-	padding: 7rem 1.5rem 3rem;
+	padding: 5.5rem 1.5rem 3rem;
 	font-family: 'Space Grotesk', sans-serif;
 }
+
+.auth-shell {
+	max-width: 580px;
+}
+
 .eyebrow,
 .status,
 label span {
@@ -29,80 +55,452 @@ label span {
 	letter-spacing: 0.08em;
 	font-size: 0.75rem;
 }
+
 h1 {
 	max-width: 520px;
-	margin: 0.25rem 0 2.5rem;
-	font-size: clamp(2.5rem, 8vw, 5.5rem);
+	margin: 0.25rem 0 2rem;
+	font-size: clamp(2.5rem, 8vw, 4.75rem);
 	line-height: 0.95;
 }
+
 .mode-tabs,
-.controls,
-label {
+.controls {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
 	align-items: center;
 }
+
 button,
-input {
+input,
+.nav-btn {
 	font: inherit;
 	border: 2px solid var(--line);
 }
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+
 button {
 	cursor: pointer;
 	background: transparent;
 	padding: 0.75rem 1rem;
 	font-weight: 600;
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
 }
-button:hover,
+
+button:hover:not(:disabled),
 button.active {
 	background: var(--ink);
 	color: var(--acid);
 }
+
+button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
 .controls {
 	margin: 2rem 0 1.25rem;
 }
-label {
-	gap: 0.5rem;
-}
-label span {
-	flex-basis: 100%;
-}
+
 input {
-	width: 15rem;
-	padding: 0.7rem;
-	background: #fffdf7;
+	font-size: max(1rem, 1em);
+	min-height: 48px;
+	padding: 0.7rem 0.85rem;
+	background: var(--surface);
+	color: var(--ink);
 }
+
+@media (pointer: coarse) {
+	input,
+	button {
+		min-height: 52px;
+	}
+}
+
 .status {
 	min-height: 1.5rem;
-	width: 500px;
+	max-width: 500px;
+	width: 100%;
 	margin: 2rem 0 1rem;
 }
+
 .board {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(5rem, 1fr));
 	gap: 0.6rem;
 	max-width: 430px;
 }
+
 .board button {
 	aspect-ratio: 1;
 	padding: 0;
 	font-size: clamp(2.5rem, 12vw, 5rem);
 	line-height: 1;
-	background: #fffdf7;
+	background: var(--surface);
 }
+
 .board button:hover {
 	background: var(--acid);
 	color: var(--ink);
 }
 
+/* Top-right User Bar */
+.user-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 2.25rem;
+	padding-bottom: 1rem;
+	border-bottom: 2px solid var(--line);
+}
+
+.user-identity {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	background: var(--surface);
+	border: 2px solid var(--line);
+	padding: 0.45rem 0.85rem;
+	margin-left: auto;
+}
+
+.user-dot {
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 999px;
+	background: #16a34a;
+	border: 1.5px solid var(--ink);
+	flex-shrink: 0;
+}
+
+.user-identity-text {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.2;
+}
+
+.user-name {
+	font-weight: 700;
+	font-size: 0.9rem;
+}
+
+.user-email {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.72rem;
+	opacity: 0.8;
+}
+
+.user-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.nav-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+	color: var(--ink);
+	background: var(--surface);
+	padding: 0.45rem 0.85rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+	font-family: 'DM Mono', monospace;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+	background: var(--ink);
+	color: var(--acid);
+}
+
+.nav-btn-logout {
+	background: transparent;
+}
+
+/* Auth & Settings Cards */
+.auth-card {
+	background: var(--surface);
+	border: 2px solid var(--line);
+	padding: 1.75rem;
+	box-shadow: 6px 6px 0 var(--ink);
+	margin-bottom: 1.5rem;
+}
+
+.auth-lead {
+	margin: 0 0 1.25rem;
+	font-size: 0.95rem;
+	line-height: 1.5;
+}
+
+.auth-banner {
+	padding: 0.9rem 1rem;
+	border: 2px solid var(--line);
+	margin-bottom: 1.25rem;
+	font-size: 0.9rem;
+	line-height: 1.45;
+}
+
+.auth-banner-error {
+	background: var(--danger-bg);
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+.auth-banner-success {
+	background: var(--success-bg);
+	border-color: var(--success);
+	color: var(--success);
+}
+
+.banner-title {
+	margin: 0 0 0.35rem;
+	font-weight: 700;
+	font-size: 1.05rem;
+}
+
+.banner-body {
+	margin: 0;
+}
+
+.google-btn {
+	width: 100%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.65rem;
+	background: var(--paper);
+	color: var(--ink);
+	padding: 0.8rem 1rem;
+	font-weight: 700;
+}
+
+.google-btn:hover {
+	background: var(--ink);
+	color: var(--acid);
+}
+
+.auth-divider {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 1.35rem 0;
+	font-family: 'DM Mono', monospace;
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #4b5563;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+	content: '';
+	flex: 1;
+	border-bottom: 1.5px solid var(--line);
+	opacity: 0.35;
+}
+
+.auth-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1.2rem;
+}
+
+.form-field {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.35rem;
+}
+
+.form-field label {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.78rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.field-label-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.field-link {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.75rem;
+	color: var(--ink);
+	text-decoration: underline;
+	font-weight: 500;
+}
+
+.field-link:hover {
+	background: var(--acid);
+}
+
+.form-field input {
+	width: 100%;
+}
+
+.form-field input[aria-invalid='true'] {
+	border-color: var(--danger);
+	background: #fff8f8;
+}
+
+.password-input-row {
+	display: flex;
+	gap: 0.5rem;
+	align-items: stretch;
+}
+
+.password-input-row input {
+	flex: 1;
+	min-width: 0;
+}
+
+.password-toggle-btn {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	padding: 0 0.9rem;
+	white-space: nowrap;
+}
+
+.field-hint {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.75rem;
+	color: #4b5563;
+}
+
+.field-error {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.78rem;
+	color: var(--danger);
+	font-weight: 500;
+}
+
+.submit-btn {
+	width: 100%;
+	margin-top: 0.35rem;
+	background: var(--ink);
+	color: var(--acid);
+	padding: 0.85rem 1rem;
+	font-size: 1rem;
+}
+
+.submit-btn:hover:not(:disabled) {
+	background: var(--acid);
+	color: var(--ink);
+}
+
+.auth-footer-text {
+	margin: 1.35rem 0 0;
+	font-size: 0.92rem;
+	text-align: center;
+}
+
+.auth-link {
+	color: var(--ink);
+	font-weight: 700;
+	text-decoration: underline;
+}
+
+.auth-link:hover {
+	background: var(--acid);
+}
+
+/* Settings Page */
+.settings-section-title {
+	margin: 0 0 1rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.profile-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 1rem;
+	margin: 0;
+}
+
+.profile-grid dt {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.74rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #4b5563;
+	margin-bottom: 0.25rem;
+}
+
+.profile-grid dd {
+	margin: 0;
+	font-weight: 600;
+	word-break: break-word;
+}
+
+.provider-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.provider-badge {
+	display: inline-block;
+	font-family: 'DM Mono', monospace;
+	font-size: 0.72rem;
+	background: var(--acid);
+	color: var(--ink);
+	border: 1.5px solid var(--ink);
+	padding: 0.2rem 0.55rem;
+}
+
+.settings-action-row {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.linked-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-family: 'DM Mono', monospace;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--success);
+}
+
+.settings-footer-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+/* Multiplayer Room */
 .invite-box {
 	margin: 1.5rem 0 1.5rem;
 	padding: 1.25rem;
 	border: 2px solid var(--line);
-	background: #fffdf7;
+	background: var(--surface);
 	max-width: 500px;
 }
+
 .invite-label {
 	font-family: 'DM Mono', monospace;
 	font-size: 0.8rem;
@@ -111,11 +509,13 @@ input {
 	letter-spacing: 0.05em;
 	margin: 0 0 0.5rem;
 }
+
 .invite-row {
 	display: flex;
 	gap: 0.5rem;
 	align-items: center;
 }
+
 .invite-row input {
 	flex: 1;
 	min-width: 0;
@@ -124,20 +524,24 @@ input {
 	font-family: 'DM Mono', monospace;
 	font-size: 0.85rem;
 }
+
 .invite-row button {
 	white-space: nowrap;
 }
+
 .invite-path-hint {
 	margin: 0.6rem 0 0;
 	font-size: 0.8rem;
 	color: #333;
 	font-family: 'DM Mono', monospace;
 }
+
 .invite-path-hint code {
 	background: #ece8dc;
 	padding: 0.15rem 0.4rem;
 	border: 1px solid #d4cfbe;
 }
+
 .room-badge {
 	display: inline-flex;
 	align-items: center;
@@ -150,23 +554,215 @@ input {
 	margin-bottom: 1rem;
 	letter-spacing: 0.04em;
 }
+
 .game-actions {
 	margin-top: 2rem;
 }
+
 .text-error {
 	color: #dc2626;
 }
 
+/* Phase 6 — Loading Skeletons */
+@keyframes skeleton-pulse {
+	0%,
+	100% {
+		opacity: 0.85;
+	}
+	50% {
+		opacity: 0.4;
+	}
+}
+
+.skeleton-block {
+	background: #ded9cc;
+	border: 2px solid var(--line);
+	animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.top-nav-skeleton {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.6rem;
+	margin-bottom: 2.25rem;
+	padding-bottom: 1rem;
+	border-bottom: 2px solid var(--line);
+}
+
+.skeleton-pill {
+	width: 11rem;
+	height: 2.3rem;
+}
+
+.skeleton-btn-sm {
+	width: 5.5rem;
+	height: 2.3rem;
+}
+
+.skeleton-eyebrow {
+	width: 7.5rem;
+	height: 0.9rem;
+	margin-bottom: 0.75rem;
+}
+
+.skeleton-title {
+	width: min(100%, 22rem);
+	height: 3.25rem;
+	margin-bottom: 0.6rem;
+}
+
+.skeleton-title-short {
+	width: min(75%, 14rem);
+	height: 3.25rem;
+	margin-bottom: 2rem;
+}
+
+.skeleton-tab {
+	width: 11rem;
+	height: 3rem;
+}
+
+.skeleton-status {
+	width: min(100%, 500px);
+	height: 3.5rem;
+	margin: 2rem 0 1rem;
+}
+
+.skeleton-cell {
+	aspect-ratio: 1;
+}
+
+.skeleton-input {
+	width: 100%;
+	height: 3rem;
+	margin-bottom: 1rem;
+}
+
+.skeleton-button {
+	width: 100%;
+	height: 3.1rem;
+}
+
+/* Phase 6 — Toast / Notification System */
+.toast-region {
+	position: fixed;
+	bottom: 1.25rem;
+	right: 1.25rem;
+	z-index: 9999;
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	max-width: min(26rem, calc(100vw - 2rem));
+	width: 100%;
+	pointer-events: none;
+}
+
+.toast-item {
+	position: relative;
+	inset: auto;
+	margin: 0;
+	width: 100%;
+	pointer-events: auto;
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.9rem 1rem;
+	background: var(--surface);
+	color: var(--ink);
+	border: 2px solid var(--line);
+	box-shadow: 4px 4px 0 var(--ink);
+	transition:
+		opacity 0.2s ease,
+		transform 0.2s ease;
+	transition-behavior: allow-discrete;
+}
+
+[popover].toast-item:is(:popover-open, .\:popover-open) {
+	display: flex;
+}
+
+.toast-item + .toast-item {
+	margin-top: 0.5rem;
+}
+
+.toast-error {
+	background: var(--danger-bg);
+	border-color: var(--danger);
+}
+
+.toast-success {
+	background: var(--success-bg);
+	border-color: var(--success);
+}
+
+.toast-content {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.toast-badge {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.toast-error .toast-badge {
+	color: var(--danger);
+}
+
+.toast-success .toast-badge {
+	color: var(--success);
+}
+
+.toast-message {
+	margin: 0;
+	font-size: 0.88rem;
+	line-height: 1.4;
+	word-break: break-word;
+}
+
+.toast-close {
+	font-family: 'DM Mono', monospace;
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	padding: 0.35rem 0.6rem;
+	min-height: 2.25rem;
+	flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.skeleton-block {
+		animation: none;
+	}
+	.toast-item,
+	button {
+		transition: none;
+	}
+}
+
 @media (max-width: 520px) {
 	.app-shell {
-		padding-top: 3rem;
+		padding-top: 2.25rem;
 	}
-	.controls > button,
-	label {
+	.user-identity {
+		margin-left: 0;
 		width: 100%;
 	}
-	input {
-		flex: 1;
-		min-width: 0;
+	.user-actions {
+		width: 100%;
+	}
+	.controls > button {
+		width: 100%;
+	}
+	.toast-region {
+		right: 1rem;
+		left: 1rem;
+		bottom: 1rem;
+		max-width: none;
 	}
 }
