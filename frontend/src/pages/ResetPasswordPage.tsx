@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { useToast } from '../context/ToastContext';
 import { Link, useNavigate, useSearchParams } from '../router';
 
@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
 		return '';
 	}
 
-	async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+	async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
 		setFormError('');
 

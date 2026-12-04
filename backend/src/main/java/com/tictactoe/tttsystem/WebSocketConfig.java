@@ -36,10 +36,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // Frontend subscribes to channels starting with /topic
-        registry.enableSimpleBroker("/topic");
+        // Frontend subscribes to channels starting with /topic or /queue
+        registry.enableSimpleBroker("/topic", "/queue");
         // Frontend sends messages to endpoints starting with /app
         registry.setApplicationDestinationPrefixes("/app");
+        registry.setUserDestinationPrefix("/user");
     }
 
     @Override

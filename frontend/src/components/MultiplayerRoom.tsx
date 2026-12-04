@@ -82,6 +82,9 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 			onConnect: () => {
 				client.subscribe(`/topic/game-state/${data.id}`, (frame: IMessage) => {
 					const update = JSON.parse(frame.body) as MultiplayerMessage;
+					if (update.state === 'OCCUPIED' || update.state === 'INVALID') {
+						return;
+					}
 					setBoard(strTo2D(update.boardMess));
 					setTurn(update.whoTurn);
 					setMultiplayerState(update.state);
@@ -91,15 +94,32 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 					} else if (update.state === 'DRAW') {
 						setMessage('Draw game.');
 						setStatusTone('draw');
-					} else if (update.state === 'OCCUPIED') {
-						setMessage('Occupied cell, try again.');
-						setStatusTone('invalid');
-					} else if (update.state === 'INVALID') {
-						setMessage('Invalid move, try again.');
-						setStatusTone('invalid');
 					} else {
 						setMessage('');
 						setStatusTone('default');
+					}
+				});
+
+				client.subscribe('/user/queue/errors', (frame: IMessage) => {
+					const error = JSON.parse(frame.body) as MultiplayerMessage;
+					if (/^[012](\s+[012]){8}$/.test(error.boardMess?.trim() ?? '')) {
+						setBoard(strTo2D(error.boardMess));
+					}
+					if (error.state === 'OCCUPIED') {
+						setMessage('Occupied cell, try again.');
+						setStatusTone('invalid');
+					} else if (error.state === 'INVALID') {
+						if (error.whoTurn === 'PLAYER1' || error.whoTurn === 'PLAYER2') {
+							setTurn(error.whoTurn);
+						}
+						setMessage('Invalid move, try again.');
+						setStatusTone('invalid');
+					} else if (error.state === 'WAITING') {
+						setMessage('Waiting for your buddy to join before making a move.');
+						setStatusTone('invalid');
+					} else {
+						setMessage('Game is not in progress.');
+						setStatusTone('invalid');
 					}
 				});
 			}
@@ -234,6 +254,10 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 			setStatusTone('invalid');
 			return setMessage('Create or join a room first.');
 		}
+		if (!stompClient.current.connected) {
+			setStatusTone('invalid');
+			return setMessage('Connecting to game server, please wait.');
+		}
 		if (multiplayerState === 'WAITING') {
 			setStatusTone('invalid');
 			return setMessage('Waiting for your buddy to join before making a move.');
@@ -242,15 +266,28 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 			setStatusTone('invalid');
 			return setMessage('Game is not in progress.');
 		}
+		if (player !== 'PLAYER1' && player !== 'PLAYER2') {
+			setStatusTone('invalid');
+			return setMessage('Invalid move, try again.');
+		}
 		if (turn !== player) {
 			setStatusTone('invalid');
 			return setMessage(`Waiting for ${turn}.`);
+		}
+		const flatBoard = board.flat();
+		if (!Number.isInteger(index) || index < 1 || index > flatBoard.length) {
+			setStatusTone('invalid');
+			return setMessage('Invalid move, try again.');
+		}
+		if (flatBoard[index - 1] !== 0) {
+			setStatusTone('invalid');
+			return setMessage('Occupied cell, try again.');
 		}
 		stompClient.current.publish({
 			destination: `/app/multiplayer-move/${id}`,
 			body: JSON.stringify({
 				id,
-				boardMess: board.flat().join(' '),
+				boardMess: flatBoard.join(' '),
 				moveText: index,
 				whoPlayed: player
 			})
@@ -299,18 +336,13 @@ export function MultiplayerRoom({ pathGameCode, initialRoom, onLeave }: Multipla
 
 			{isJoining ? (
 				<p className={getStatusClassName('default')}>Joining room {pathGameCode}...</p>
-			) : joinError ? (
+			) : joinError || !activeGameId ? (
 				<div>
-					<p className={getStatusClassName('invalid')}>{joinError}</p>
-					<div className="game-actions">
-						<button type="button" onClick={leaveGame}>
-							&larr; Back to Dashboard
-						</button>
-					</div>
-				</div>
-			) : !activeGameId ? (
-				<div>
-					<p className={getStatusClassName('default')}>No active game room found.</p>
+					{/* 'invalid' (red): visiting a real room link, but the backend rejects it (e.g. room full/not found)
+					    'default' (yellow): neutral notice when no room ID exists at /game */}
+					<p className={getStatusClassName(joinError ? 'invalid' : 'default')}>
+						{joinError || 'No active game room found.'}
+					</p>
 					<div className="game-actions">
 						<button type="button" onClick={leaveGame}>
 							&larr; Back to Dashboard

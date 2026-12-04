@@ -20,7 +20,7 @@ export function MultiplayerLobby({ onRoomCreated }: MultiplayerLobbyProps) {
 				body: JSON.stringify({ whoFirst: 'PLAYER1', format: '3x3' })
 			});
 			if (!response.ok) {
-				setErrorMessage('Failed to create room. Please ensure you are signed in.');
+				setErrorMessage('Failed to create room. Please try again.');
 				return;
 			}
 			const data = (await response.json()) as MultiplayerMessage;

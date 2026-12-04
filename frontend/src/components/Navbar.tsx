@@ -17,11 +17,6 @@ export function Navbar() {
 		return (
 			<nav className="user-topbar" aria-label="Account navigation">
 				<div className="user-actions" style={{ marginLeft: 'auto' }}>
-					{pathname !== '/dashboard' && pathname !== '/' && (
-						<Link to="/dashboard" className="nav-btn">
-							Play
-						</Link>
-					)}
 					<Link to="/login" className="nav-btn">
 						Log in
 					</Link>
